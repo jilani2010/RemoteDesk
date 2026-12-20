@@ -1,0 +1,45 @@
+name: Verify RemoteDesk
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build RemoteDesk.sln -c Release
+      - run: dotnet test tests/RemoteDesk.Tests -c Release --no-build
+      - name: Publish and check WPF startup
+        shell: pwsh
+        run: ./deployment/Publish.ps1 -CheckStartup
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RemoteDesk-win-x64
+          path: artifacts/RemoteDesk-win-x64.zip
+          if-no-files-found: error
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: mcr.microsoft.com/dotnet/sdk:10.0
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: remotedesk_test
+          # Isolated CI network with no published ports. The database is destroyed with the job.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: >-
+          --health-cmd "pg_isready -U postgres -d remotedesk_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: dotnet run --project tests/Database -c Release
+        env:
+          REMOTEDESK_TEST_DB: Host=postgres;Database=remotedesk_test;Username=postgres

@@ -1,0 +1,15 @@
+bin/
+obj/
+.vs/
+.idea/
+TestResults/
+artifacts/
+*.suo
+*.user
+*.pfx
+*.key
+*.pem
+*.log
+*.env
+.env.*
+!.env.example

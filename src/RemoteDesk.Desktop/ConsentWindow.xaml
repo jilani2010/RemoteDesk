@@ -1,0 +1,14 @@
+<Window x:Class="RemoteDesk.Desktop.ConsentWindow" Title="RemoteDesk • Connection request" Style="{StaticResource {x:Type Window}}"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ SizeToContent="Height" Width="525" WindowStartupLocation="CenterOwner" ResizeMode="NoResize" Background="White" Topmost="True">
+ <StackPanel Margin="28">
+  <TextBlock Text="Allow this connection?" FontSize="23" FontWeight="SemiBold"/>
+  <TextBlock x:Name="Target" FontSize="16" Margin="0,16,0,6"/>
+  <TextBlock x:Name="Peer" Style="{StaticResource Hint}"/>
+  <TextBlock Style="{StaticResource Hint}" Margin="0,15,0,18" Text="Confirm the caller through a trusted channel. The device ID is self-reported. Control lets them type and click as you, including in other apps. Close private documents first."/>
+  <Button Content="Allow viewing only" Click="View" Margin="0,0,0,10"/>
+  <Button Content="Allow mouse and keyboard" Click="Control" Style="{StaticResource Secondary}" Margin="0,0,0,10"/>
+  <Button Content="Decline" IsCancel="True" IsDefault="True" Background="{StaticResource Red}" Click="Decline"/>
+ </StackPanel>
+</Window>
